@@ -1,12 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { getApiUrl, setApiUrl } from '../services/api';
 
 export default function LoginScreen() {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [serverUrl, setServerUrl] = useState('');
+  const [showSettings, setShowSettings] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    getApiUrl().then((url) => {
+      const base = url.replace(/\/api\/?$/, '');
+      setServerUrl(base);
+    });
+  }, []);
 
   const handleLogin = async () => {
     if (!username || !password) {
@@ -15,9 +25,12 @@ export default function LoginScreen() {
     }
     setLoading(true);
     try {
+      if (serverUrl) {
+        await setApiUrl(serverUrl);
+      }
       await login(username, password);
     } catch (err: any) {
-      Alert.alert('خطأ', err.response?.data?.message || 'فشل تسجيل الدخول');
+      Alert.alert('خطأ', err.response?.data?.message || 'فشل تسجيل الدخول. تأكد من عنوان السيرفر وكلمة المرور.');
     } finally {
       setLoading(false);
     }
@@ -28,7 +41,7 @@ export default function LoginScreen() {
       <View style={styles.inner}>
         <Text style={styles.logo}>🏢</Text>
         <Text style={styles.title}>نظام إدارة الموارد البشرية</Text>
-        <Text style={styles.subtitle}> Jawda HR</Text>
+        <Text style={styles.subtitle}>Jawda HR</Text>
 
         <View style={styles.form}>
           <Text style={styles.label}>اسم المستخدم</Text>
@@ -36,6 +49,26 @@ export default function LoginScreen() {
 
           <Text style={styles.label}>كلمة المرور</Text>
           <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry />
+
+          {!showSettings && (
+            <TouchableOpacity onPress={() => setShowSettings(true)} style={{ marginBottom: 12 }}>
+              <Text style={{ color: '#6b7280', fontSize: 12, textAlign: 'center' }}>⚙ إعدادات السيرفر</Text>
+            </TouchableOpacity>
+          )}
+
+          {showSettings && (
+            <>
+              <Text style={styles.label}>عنوان السيرفر</Text>
+              <TextInput
+                style={styles.input}
+                value={serverUrl}
+                onChangeText={setServerUrl}
+                placeholder="http://192.168.1.x/hr-app/public"
+                autoCapitalize="none"
+                keyboardType="url"
+              />
+            </>
+          )}
 
           <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
             {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>تسجيل الدخول</Text>}

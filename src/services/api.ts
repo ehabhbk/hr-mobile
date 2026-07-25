@@ -1,12 +1,36 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
-const API_URL = 'http://192.168.1.100/hr-app/public/api';
+const API_URL_KEY = 'api_url';
+
+let baseURL = 'http://192.168.1.100/hr-app/public/api';
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL,
   headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
 });
+
+export async function loadApiUrl() {
+  const saved = await SecureStore.getItemAsync(API_URL_KEY);
+  if (saved) {
+    baseURL = saved;
+    api.defaults.baseURL = saved;
+  }
+  return baseURL;
+}
+
+export async function setApiUrl(url: string) {
+  const normalized = url.replace(/\/+$/, '') + '/api';
+  await SecureStore.setItemAsync(API_URL_KEY, normalized);
+  baseURL = normalized;
+  api.defaults.baseURL = normalized;
+  return normalized;
+}
+
+export async function getApiUrl() {
+  const saved = await SecureStore.getItemAsync(API_URL_KEY);
+  return saved || baseURL;
+}
 
 api.interceptors.request.use(async (config) => {
   const token = await SecureStore.getItemAsync('token');
