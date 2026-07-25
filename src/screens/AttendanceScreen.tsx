@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { employeeAPI } from '../services/api';
+import { useNavigation } from '@react-navigation/native';
 
 export default function AttendanceScreen() {
+  const navigation = useNavigation();
   const [records, setRecords] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [month, setMonth] = useState(new Date().getMonth() + 1);
@@ -52,6 +54,21 @@ export default function AttendanceScreen() {
         <TouchableOpacity onPress={nextMonth}><Text style={styles.navBtn}>▶</Text></TouchableOpacity>
       </View>
 
+      <View style={styles.actionButtons}>
+        <TouchableOpacity
+          style={styles.actionBtn}
+          onPress={() => navigation.navigate('Calendar' as never)}
+        >
+          <Text style={styles.actionBtnText}>📅 التقويم</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.actionBtn, { backgroundColor: '#f59e0b' }]}
+          onPress={() => navigation.navigate('ExcuseRequest' as never)}
+        >
+          <Text style={styles.actionBtnText}>📝 طلب عذر</Text>
+        </TouchableOpacity>
+      </View>
+
       <FlatList
         data={records}
         keyExtractor={(item) => String(item.id)}
@@ -94,6 +111,9 @@ const styles = StyleSheet.create({
   monthNav: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', padding: 16, backgroundColor: '#fff', elevation: 2 },
   navBtn: { fontSize: 20, color: '#059669', paddingHorizontal: 16 },
   monthTitle: { fontSize: 18, fontWeight: 'bold', color: '#1f2937' },
+  actionButtons: { flexDirection: 'row-reverse', gap: 10, paddingHorizontal: 16, paddingTop: 12 },
+  actionBtn: { flex: 1, backgroundColor: '#059669', borderRadius: 10, padding: 12, alignItems: 'center', elevation: 2 },
+  actionBtnText: { color: '#fff', fontSize: 14, fontWeight: 'bold' },
   card: { backgroundColor: '#fff', marginHorizontal: 16, marginTop: 12, borderRadius: 12, padding: 16, elevation: 2 },
   cardHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   date: { fontSize: 15, fontWeight: '600', color: '#374151' },

@@ -60,6 +60,10 @@ export const employeeAPI = {
   createLeave: (data: any) => api.post('/leaves/requests', data),
   getSalary: (params?: any) => api.get('/reports/salary', { params }),
   getWarnings: () => api.get('/discipline/warnings'),
+  createExcuse: (data: any) => api.post('/attendance-excuses', data, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  }),
+  getExcuses: () => api.get('/attendance-excuses'),
 };
 
 export const dashboardAPI = {

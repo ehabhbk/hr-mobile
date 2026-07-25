@@ -1,9 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { useNavigation } from '@react-navigation/native';
 
 export default function ProfileScreen() {
   const { user, logout } = useAuth();
+  const navigation = useNavigation();
 
   const handleLogout = () => {
     Alert.alert('تسجيل الخروج', 'هل أنت متأكد؟', [
@@ -26,7 +28,12 @@ export default function ProfileScreen() {
         <InfoRow label="الاسم" value={user?.name} />
         <InfoRow label="البريد الإلكتروني" value={user?.email} />
         <InfoRow label="الدور" value={user?.role || 'موظف'} />
+        <InfoRow label="اسم المستخدم" value={user?.username} />
       </View>
+
+      <TouchableOpacity style={styles.editBtn} onPress={() => navigation.navigate('ProfileEdit' as never)}>
+        <Text style={styles.editBtnText}>✏️ تعديل المعلومات الشخصية</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <Text style={styles.logoutText}>تسجيل الخروج</Text>
@@ -55,6 +62,8 @@ const styles = StyleSheet.create({
   infoRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
   infoLabel: { fontSize: 14, color: '#6b7280' },
   infoValue: { fontSize: 14, fontWeight: '600', color: '#1f2937' },
+  editBtn: { marginHorizontal: 16, marginBottom: 10, backgroundColor: '#3b82f6', borderRadius: 12, padding: 14, alignItems: 'center' },
+  editBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
   logoutBtn: { marginHorizontal: 16, marginVertical: 20, backgroundColor: '#ef4444', borderRadius: 12, padding: 14, alignItems: 'center' },
   logoutText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });

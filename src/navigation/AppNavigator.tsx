@@ -8,9 +8,14 @@ import { useAuth } from '../context/AuthContext';
 import LoginScreen from '../screens/LoginScreen';
 import AttendanceScreen from '../screens/AttendanceScreen';
 import LeaveScreen from '../screens/LeaveScreen';
+import LeaveRequestScreen from '../screens/LeaveRequestScreen';
 import SalaryScreen from '../screens/SalaryScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import ProfileEditScreen from '../screens/ProfileEditScreen';
+import ExpenseScreen from '../screens/ExpenseScreen';
+import ExcuseRequestScreen from '../screens/ExcuseRequestScreen';
+import MobileCalendarScreen from '../screens/MobileCalendarScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -43,6 +48,10 @@ function MainTabs() {
         title: 'الإجازات',
         tabBarIcon: ({ focused }) => <TabIcon icon="🏖️" focused={focused} />,
       }} />
+      <Tab.Screen name="Expense" component={ExpenseScreen} options={{
+        title: 'المصروفات',
+        tabBarIcon: ({ focused }) => <TabIcon icon="💵" focused={focused} />,
+      }} />
       <Tab.Screen name="Salary" component={SalaryScreen} options={{
         title: 'الراتب',
         tabBarIcon: ({ focused }) => <TabIcon icon="💰" focused={focused} />,
@@ -68,6 +77,14 @@ export default function AppNavigator() {
         ) : (
           <Stack.Screen name="Main" component={MainTabs} />
         )}
+        <Stack.Screen name="LeaveRequest" component={LeaveRequestScreen}
+          options={{ headerShown: true, title: 'طلب إجازة', headerStyle: { backgroundColor: '#059669' }, headerTintColor: '#fff' }} />
+        <Stack.Screen name="ProfileEdit" component={ProfileEditScreen}
+          options={{ headerShown: true, title: 'تعديل الملف الشخصي', headerStyle: { backgroundColor: '#059669' }, headerTintColor: '#fff' }} />
+        <Stack.Screen name="ExcuseRequest" component={ExcuseRequestScreen}
+          options={{ headerShown: true, title: 'طلب عذر حضور', headerStyle: { backgroundColor: '#059669' }, headerTintColor: '#fff' }} />
+        <Stack.Screen name="Calendar" component={MobileCalendarScreen}
+          options={{ headerShown: true, title: 'تقويم الحضور', headerStyle: { backgroundColor: '#059669' }, headerTintColor: '#fff' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
